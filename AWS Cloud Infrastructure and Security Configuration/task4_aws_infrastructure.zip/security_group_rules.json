@@ -1,0 +1,40 @@
+{
+  "security_group_name": "medistock-ec2-sg",
+  "description": "Least-privilege security group for MediStock Flask EC2 instance",
+  "inbound_rules": [
+    {
+      "type": "SSH",
+      "protocol": "TCP",
+      "port": 22,
+      "source": "<YOUR_PUBLIC_IP>/32",
+      "purpose": "Admin SSH access restricted to known IP only"
+    },
+    {
+      "type": "HTTP",
+      "protocol": "TCP",
+      "port": 80,
+      "source": "0.0.0.0/0",
+      "purpose": "Public web access via Nginx reverse proxy"
+    },
+    {
+      "type": "HTTPS",
+      "protocol": "TCP",
+      "port": 443,
+      "source": "0.0.0.0/0",
+      "purpose": "Encrypted HTTPS access (with Let's Encrypt / ACM)"
+    }
+  ],
+  "outbound_rules": [
+    {
+      "type": "All traffic",
+      "protocol": "-1",
+      "port": "All",
+      "destination": "0.0.0.0/0",
+      "purpose": "Required for package updates, DynamoDB, SNS, and Atlas HTTPS calls"
+    }
+  ],
+  "notes": [
+    "Port 5000 (Gunicorn) stays bound to 127.0.0.1 inside EC2 and is NOT exposed publicly.",
+    "No AWS access keys are stored on EC2 when using an attached IAM Role."
+  ]
+}
